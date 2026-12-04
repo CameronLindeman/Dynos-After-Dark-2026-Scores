@@ -12,7 +12,7 @@
     body {
       font-family: 'Inter', sans-serif;
     }
-    .top3-card {
+    .top-card {
       border-color: #f59e0b !important;
       background: linear-gradient(to bottom right, #fffbeb, #ffffff);
       box-shadow: 0 4px 14px -2px rgba(245, 158, 11, 0.22);
@@ -41,12 +41,20 @@
               Competitor Kiosk
             </span>
           </div>
-          <p class="text-xs text-slate-400">16 Routes • Top 3 Climbs Count • 5 Attempt Limit per Boulder</p>
+          <p class="text-xs text-slate-400">16 Routes • Top 4 Climbs Count • 5 Attempt Limit per Boulder</p>
         </div>
       </div>
 
       <!-- Header Mode Controls -->
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="headerLiveResultsBtn" type="button" onclick="switchToLiveResultsMode()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold transition flex items-center gap-1.5 shadow-sm">
+          <span>📺</span> Live Results
+        </button>
+
+        <button id="headerBackToKioskBtn" type="button" onclick="switchToCompetitorMode()" class="hidden px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold transition flex items-center gap-1.5 shadow-sm">
+          <span>📱</span> Enter Scores
+        </button>
+
         <button id="headerAdminLoginBtn" type="button" onclick="openPinModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold border border-slate-700 transition flex items-center gap-1.5">
           <span>🔒</span> Organizer / Admin Login
         </button>
@@ -91,6 +99,9 @@
           <button type="button" onclick="copyCompetitorLink()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition flex items-center gap-1.5">
             <span>🔗</span> Copy Competitor Link
           </button>
+          <button type="button" onclick="copyLiveResultsLink()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition flex items-center gap-1.5">
+            <span>📺</span> Copy Live Results Link
+          </button>
           <button type="button" onclick="openImportModal()" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition flex items-center gap-1.5">
             <span>📥</span> Import Transfer Code
           </button>
@@ -117,12 +128,12 @@
           <span id="confirmName" class="font-bold text-slate-900">—</span>
         </div>
         <div class="flex justify-between text-sm">
-          <span class="text-slate-500">Top 3 Score:</span>
+          <span class="text-slate-500">Top 4 Score:</span>
           <span id="confirmScore" class="font-extrabold text-amber-600">0 pts</span>
         </div>
         <div class="flex justify-between text-sm">
           <span class="text-slate-500">Counting Boulders:</span>
-          <span id="confirmTop3" class="font-semibold text-slate-800">None</span>
+          <span id="confirmTop4" class="font-semibold text-slate-800">None</span>
         </div>
       </div>
 
@@ -147,6 +158,9 @@
       <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
         <button type="button" onclick="editLastSubmittedCompetitor()" class="px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold transition">
           ✏️ Edit My Scorecard
+        </button>
+        <button type="button" onclick="switchToLiveResultsMode()" class="px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold shadow-sm transition">
+          📺 View Live Results
         </button>
         <button type="button" onclick="startNextCompetitor()" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold shadow-sm transition">
           Start Next Competitor →
@@ -180,7 +194,7 @@
       </div>
 
       <form id="scorecardForm" onsubmit="handleScorecardSubmit(event)" class="p-5 space-y-6">
-        <!-- Competitor Name & Live Top-3 Summary Strip -->
+        <!-- Competitor Name & Live Top-4 Summary Strip -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
           <div class="lg:col-span-5">
             <label for="climberName" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
@@ -198,12 +212,12 @@
           <!-- Live Score Preview Cards -->
           <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <div class="bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-amber-800">Top 3 Score</div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-amber-800">Top 4 Score</div>
               <div id="liveTotalScore" class="text-xl font-extrabold text-amber-600 mt-0.5">0 pts</div>
             </div>
             <div class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Top 3 Climbs</div>
-              <div id="liveTop3List" class="text-xs font-bold text-slate-800 mt-1 truncate">None yet</div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Top 4 Climbs</div>
+              <div id="liveTop4List" class="text-xs font-bold text-slate-800 mt-1 truncate">None yet</div>
             </div>
             <div class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
               <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Tops / Flashes</div>
@@ -220,7 +234,7 @@
         <div>
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600">
-              Boulders 1 – 16 <span class="font-normal text-slate-400">(Gold border = Top 3 counting climbs)</span>
+              Boulders 1 – 16 <span class="font-normal text-slate-400">(Gold border = Top 4 counting climbs)</span>
             </h3>
             <div class="flex items-center gap-3 text-[11px] text-slate-500">
               <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Top</span>
@@ -251,23 +265,27 @@
       </form>
     </section>
 
-    <!-- ADMIN LEADERBOARD SECTION (STRICTLY HIDDEN IN COMPETITOR MODE) -->
-    <section id="adminLeaderboardSection" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+    <!-- LEADERBOARD SECTION (SHARED BY ADMIN MODE & PUBLIC LIVE RESULTS MODE) -->
+    <section id="leaderboardSection" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
       <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div class="flex items-center gap-2.5">
+          <div class="flex flex-wrap items-center gap-2.5">
             <h2 class="text-base sm:text-lg font-bold text-slate-900">Live Competition Standings</h2>
             <span id="competitorCountBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-900 text-white">
               0 Competitors
             </span>
+            <span id="liveSyncIndicator" class="hidden inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+              <span>Live Auto-Updating</span>
+            </span>
           </div>
           <p class="text-xs text-slate-500 mt-0.5">
-            Ranked by Top 3 Climbs Total • Tie-breakers: Most Flashes → Most Tops → Fewest Total Attempts
+            Ranked by Top 4 Climbs Total • Tie-breakers: Most Flashes → Most Tops → Fewest Total Attempts
           </p>
         </div>
 
-        <!-- Admin-Only Actions -->
-        <div class="flex flex-wrap items-center gap-2">
+        <!-- Admin-Only Actions (Hidden in Public Live Results Mode) -->
+        <div id="adminLeaderboardActions" class="hidden flex flex-wrap items-center gap-2">
           <button type="button" onclick="addSampleClimbers()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold border border-slate-300 transition">
             + Add Sample Climbers
           </button>
@@ -278,6 +296,13 @@
             🗑️ Clear All Scores
           </button>
         </div>
+
+        <!-- Public Live Results Action (Hidden in Admin Mode) -->
+        <div id="livePublicActions" class="hidden flex items-center gap-2">
+          <button type="button" onclick="switchToCompetitorMode()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+            <span>📱</span> Back to Scorecard Entry
+          </button>
+        </div>
       </div>
 
       <div class="overflow-x-auto">
@@ -286,13 +311,13 @@
             <tr class="bg-slate-100/80 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
               <th class="py-3 px-4 w-16">Rank</th>
               <th class="py-3 px-4">Competitor Name</th>
-              <th class="py-3 px-4">Top 3 Score</th>
+              <th class="py-3 px-4">Top 4 Score</th>
               <th class="py-3 px-4">Counting Climbs</th>
               <th class="py-3 px-4 text-center">Flashes</th>
               <th class="py-3 px-4 text-center">Tops</th>
               <th class="py-3 px-4 text-center">Zones</th>
               <th class="py-3 px-4 text-center">Attempts</th>
-              <th class="py-3 px-4 text-right">Actions</th>
+              <th id="leaderboardActionsHeader" class="py-3 px-4 text-right">Actions</th>
             </tr>
           </thead>
           <tbody id="leaderboardBody" class="divide-y divide-slate-200 text-sm">
@@ -305,14 +330,14 @@
     <!-- SCORING RULES & EXCEL FORMULA REFERENCE (BLANK PLACEHOLDER FOR CUSTOM RULES) -->
     <section id="rulesSection" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
       <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3">
-        <h2 class="text-base font-bold text-slate-900">Scoring Rules</h2>
+        <h2 class="text-base font-bold text-slate-900">Scoring Rules &amp; Excel Formula Reference</h2>
         <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-200 text-slate-700">
           Pending Custom Rules
         </span>
       </div>
       <div id="rulesContent" class="p-6 text-sm text-slate-500">
         <!-- Custom scoring rules and Excel formulas will be inserted here -->
-        <p class="italic">Scoring rules </p>
+        <p class="italic">Scoring rules and Excel reference formulas will be added here once finalized.</p>
       </div>
     </section>
 
@@ -326,7 +351,7 @@
         <button type="button" onclick="closePinModal()" class="text-slate-400 hover:text-slate-700 text-lg font-bold">✕</button>
       </div>
       <p class="text-xs text-slate-500">
-        Enter the Organizer PIN to view standings, manage entries, clear scores, or export the Excel CSV. <span class="font-semibold text-slate-700"></span>
+        Enter the Organizer PIN to view standings, manage entries, clear scores, or export the Excel CSV. <span class="font-semibold text-slate-700">(Default PIN: 1234)</span>
       </p>
       <form onsubmit="submitPinLogin(event)" class="space-y-4">
         <div>
@@ -441,6 +466,8 @@
     // =========================================================================
     const TOTAL_ROUTES = 16;
     const MAX_ATTEMPTS = 5;
+    const TOP_N_CLIMBS = 4;
+    const FLASH_BONUS = 20;
     const STORAGE_KEY = 'boulder_comp_entries_v1';
     const PIN_STORAGE_KEY = 'boulder_comp_admin_pin_v1';
     const ADMIN_SESSION_KEY = 'boulder_comp_admin_unlocked';
@@ -460,7 +487,7 @@
     // =========================================================================
     // 2. APPLICATION STATE
     // =========================================================================
-    let isAdminMode = false;
+    let currentMode = 'competitor'; // 'competitor' | 'live' | 'admin'
     let competitors = [];
     let currentRoutes = createEmptyRoutes();
     let editingCompetitorId = null;
@@ -486,8 +513,8 @@
 
       if (route.outcome === 'top') {
         if (attempts === 1) {
-          // Flash bonus: +50 pts
-          return cfg.topPoints + 50;
+          // Flash bonus: +20 pts
+          return cfg.topPoints + FLASH_BONUS;
         }
         // Fall deduction: -10 pts per extra attempt, floored at route's Zone value
         const deducted = cfg.topPoints - (extraAttempts * 10);
@@ -511,10 +538,10 @@
 
       // Sort descending by points, then higher route ID as tie-breaker for display
       const sortedByPoints = [...detailed].sort((a, b) => b.points - a.points || b.id - a.id);
-      const top3 = sortedByPoints.filter(r => r.points > 0).slice(0, 3);
-      const top3Ids = new Set(top3.map(r => r.id));
+      const top4 = sortedByPoints.filter(r => r.points > 0).slice(0, TOP_N_CLIMBS);
+      const top4Ids = new Set(top4.map(r => r.id));
 
-      const totalScore = top3.reduce((sum, r) => sum + r.points, 0);
+      const totalScore = top4.reduce((sum, r) => sum + r.points, 0);
       const totalFlashes = detailed.filter(r => r.outcome === 'top' && r.attempts === 1).length;
       const totalTops = detailed.filter(r => r.outcome === 'top').length;
       const totalZones = detailed.filter(r => r.outcome === 'zone' || r.outcome === 'top').length;
@@ -522,8 +549,8 @@
 
       return {
         detailed,
-        top3,
-        top3Ids,
+        top4,
+        top4Ids,
         totalScore,
         totalFlashes,
         totalTops,
@@ -572,11 +599,11 @@
       }
     }
 
-    // Listen for updates from other tabs (e.g. Competitor Kiosk tab -> Admin Dashboard tab)
+    // Listen for updates from other tabs (e.g. Competitor Kiosk tab -> Admin Dashboard or Live Results tab)
     window.addEventListener('storage', (event) => {
       if (event.key === STORAGE_KEY) {
         loadCompetitors();
-        if (isAdminMode) {
+        if (currentMode === 'admin' || currentMode === 'live') {
           renderLeaderboard();
           showToast('New competitor score synced!', '🔄');
         }
@@ -587,7 +614,7 @@
       syncChannel.onmessage = (event) => {
         if (event.data && event.data.type === 'ENTRIES_UPDATED') {
           loadCompetitors();
-          if (isAdminMode) {
+          if (currentMode === 'admin' || currentMode === 'live') {
             renderLeaderboard();
             showToast('Live leaderboard updated!', '🔄');
           }
@@ -596,81 +623,123 @@
     }
 
     // =========================================================================
-    // 5. MODE SWITCHING & SECURITY (COMPETITOR VS. ADMIN)
+    // 5. MODE SWITCHING & SECURITY (COMPETITOR VS. LIVE RESULTS VS. ADMIN)
     // =========================================================================
+    function isAdmin() {
+      return currentMode === 'admin';
+    }
+
     function initModeFromUrl() {
       const params = new URLSearchParams(window.location.search);
       const requestedMode = params.get('mode');
       const sessionUnlocked = sessionStorage.getItem(ADMIN_SESSION_KEY) === 'true';
 
       if (requestedMode === 'admin' && sessionUnlocked) {
-        setMode(true, false);
+        setMode('admin', false);
       } else if (requestedMode === 'admin' && !sessionUnlocked) {
         // Require PIN before exposing admin UI
-        setMode(false, false);
+        setMode('competitor', false);
         openPinModal();
+      } else if (requestedMode === 'live') {
+        setMode('live', false);
       } else {
-        setMode(false, false);
+        setMode('competitor', false);
       }
     }
 
-    function setMode(admin, updateUrl = true) {
-      isAdminMode = Boolean(admin);
+    function setMode(targetMode, updateUrl = true) {
+      const validModes = ['competitor', 'live', 'admin'];
+      currentMode = validModes.includes(targetMode) ? targetMode : 'competitor';
 
       const modeBadge = document.getElementById('modeBadge');
+      const headerLiveResultsBtn = document.getElementById('headerLiveResultsBtn');
+      const headerBackToKioskBtn = document.getElementById('headerBackToKioskBtn');
       const headerAdminLoginBtn = document.getElementById('headerAdminLoginBtn');
       const adminHeaderControls = document.getElementById('adminHeaderControls');
       const adminToolbarSection = document.getElementById('adminToolbarSection');
-      const adminLeaderboardSection = document.getElementById('adminLeaderboardSection');
+      const leaderboardSection = document.getElementById('leaderboardSection');
+      const adminLeaderboardActions = document.getElementById('adminLeaderboardActions');
+      const livePublicActions = document.getElementById('livePublicActions');
+      const liveSyncIndicator = document.getElementById('liveSyncIndicator');
+      const leaderboardActionsHeader = document.getElementById('leaderboardActionsHeader');
       const competitorSuccessSection = document.getElementById('competitorSuccessSection');
       const scorecardSection = document.getElementById('scorecardSection');
       const scorecardTitle = document.getElementById('scorecardTitle');
       const scorecardSubtitle = document.getElementById('scorecardSubtitle');
       const formPrivacyNote = document.getElementById('formPrivacyNote');
 
-      if (isAdminMode) {
+      // Reset shared visibility before configuring specific mode
+      headerLiveResultsBtn.classList.add('hidden');
+      headerBackToKioskBtn.classList.add('hidden');
+      headerAdminLoginBtn.classList.add('hidden');
+      adminHeaderControls.classList.add('hidden');
+      adminToolbarSection.classList.add('hidden');
+      leaderboardSection.classList.add('hidden');
+      adminLeaderboardActions.classList.add('hidden');
+      livePublicActions.classList.add('hidden');
+      liveSyncIndicator.classList.add('hidden');
+      leaderboardActionsHeader.classList.add('hidden');
+      competitorSuccessSection.classList.add('hidden');
+      scorecardSection.classList.add('hidden');
+
+      if (currentMode === 'admin') {
         modeBadge.textContent = 'Organizer / Admin';
         modeBadge.className = 'text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30';
 
-        headerAdminLoginBtn.classList.add('hidden');
+        headerLiveResultsBtn.classList.remove('hidden');
         adminHeaderControls.classList.remove('hidden');
         adminToolbarSection.classList.remove('hidden');
-        adminLeaderboardSection.classList.remove('hidden');
-
-        // Always show scorecard & leaderboard in Admin mode
-        competitorSuccessSection.classList.add('hidden');
         scorecardSection.classList.remove('hidden');
+        leaderboardSection.classList.remove('hidden');
+        adminLeaderboardActions.classList.remove('hidden');
+        leaderboardActionsHeader.classList.remove('hidden');
 
         scorecardTitle.textContent = 'Admin Scorecard Entry & Editor';
         scorecardSubtitle.textContent = 'Add a competitor manually or click "Edit" on any row in the leaderboard below.';
         formPrivacyNote.textContent = 'Admin Mode: Changes immediately update the live standings and CSV export.';
 
         renderLeaderboard();
+      } else if (currentMode === 'live') {
+        modeBadge.textContent = 'Live Scoreboard';
+        modeBadge.className = 'text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30';
+
+        headerBackToKioskBtn.classList.remove('hidden');
+        headerAdminLoginBtn.classList.remove('hidden');
+        leaderboardSection.classList.remove('hidden');
+        livePublicActions.classList.remove('hidden');
+        liveSyncIndicator.classList.remove('hidden');
+
+        renderLeaderboard();
       } else {
         modeBadge.textContent = 'Competitor Kiosk';
         modeBadge.className = 'text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
 
+        headerLiveResultsBtn.classList.remove('hidden');
         headerAdminLoginBtn.classList.remove('hidden');
-        adminHeaderControls.classList.add('hidden');
-        adminToolbarSection.classList.add('hidden');
-        adminLeaderboardSection.classList.add('hidden');
+        scorecardSection.classList.remove('hidden');
 
         scorecardTitle.textContent = 'Competitor Scorecard Entry';
         scorecardSubtitle.textContent = 'Enter your name and mark your highest hold (Zone or Top) and total attempts (1–5) for each boulder.';
-        formPrivacyNote.textContent = 'Double-check your attempts before submitting. Only the organizer can view full standings or export results.';
+        formPrivacyNote.textContent = 'Double-check your attempts before submitting. Only the organizer can edit or export results.';
       }
 
       if (updateUrl) {
         const url = new URL(window.location.href);
-        url.searchParams.set('mode', isAdminMode ? 'admin' : 'competitor');
+        url.searchParams.set('mode', currentMode);
         window.history.replaceState({}, '', url.toString());
       }
+    }
+
+    function switchToLiveResultsMode() {
+      editingCompetitorId = null;
+      setMode('live', true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function switchToCompetitorMode() {
       editingCompetitorId = null;
       resetCurrentCard();
-      setMode(false, true);
+      setMode('competitor', true);
       showToast('Switched to Competitor Kiosk View', '📱');
     }
 
@@ -678,7 +747,7 @@
       sessionStorage.removeItem(ADMIN_SESSION_KEY);
       editingCompetitorId = null;
       resetCurrentCard();
-      setMode(false, true);
+      setMode('competitor', true);
       showToast('Admin locked. Returned to Competitor Kiosk.', '🔒');
     }
 
@@ -703,7 +772,7 @@
       if (entered === getAdminPin()) {
         sessionStorage.setItem(ADMIN_SESSION_KEY, 'true');
         closePinModal();
-        setMode(true, true);
+        setMode('admin', true);
         showToast('Organizer Mode Unlocked', '🔓');
       } else {
         document.getElementById('pinErrorMsg').classList.remove('hidden');
@@ -712,7 +781,7 @@
     }
 
     function openChangePinModal() {
-      if (!isAdminMode) return;
+      if (!isAdmin()) return;
       document.getElementById('newPinInput').value = '';
       document.getElementById('changePinModal').classList.remove('hidden');
       setTimeout(() => document.getElementById('newPinInput').focus(), 50);
@@ -724,7 +793,7 @@
 
     function saveNewPin(e) {
       e.preventDefault();
-      if (!isAdminMode) return;
+      if (!isAdmin()) return;
       const newPin = document.getElementById('newPinInput').value.trim();
       if (newPin.length >= 4) {
         localStorage.setItem(PIN_STORAGE_KEY, newPin);
@@ -743,7 +812,7 @@
       grid.innerHTML = ROUTES_CONFIG.map((cfg, idx) => {
         const state = currentRoutes[idx];
         const pts = evalResult.detailed[idx].points;
-        const isTop3 = evalResult.top3Ids.has(cfg.id);
+        const isTop4 = evalResult.top4Ids.has(cfg.id);
         const isDisabledAttempts = state.outcome === 'none';
 
         let badgeHtml = `<span class="text-xs font-bold text-slate-400">0 pts</span>`;
@@ -756,13 +825,13 @@
         }
 
         return `
-          <div class="rounded-2xl border-2 ${isTop3 ? 'top3-card' : 'border-slate-200 bg-white'} p-3.5 flex flex-col justify-between gap-3 transition-all">
+          <div class="rounded-2xl border-2 ${isTop4 ? 'top-card' : 'border-slate-200 bg-white'} p-3.5 flex flex-col justify-between gap-3 transition-all">
             <!-- Top Row: Route Number & Points -->
             <div class="flex items-start justify-between gap-2">
               <div>
                 <div class="flex items-center gap-1.5">
                   <span class="text-sm font-extrabold text-slate-900">Route ${cfg.id}</span>
-                  ${isTop3 ? '<span class="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-amber-500 text-white">Top 3</span>' : ''}
+                  ${isTop4 ? '<span class="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-amber-500 text-white">Top 4</span>' : ''}
                 </div>
                 <div class="text-[11px] text-slate-500 mt-0.5">
                   Top: <span class="font-semibold text-slate-700">${cfg.topPoints}</span> • Zone: <span class="font-semibold text-slate-700">${cfg.zonePoints}</span>
@@ -837,8 +906,8 @@
 
     function updateLiveSummary(evalResult = evaluateCompetitor(currentRoutes)) {
       document.getElementById('liveTotalScore').textContent = `${evalResult.totalScore.toLocaleString()} pts`;
-      document.getElementById('liveTop3List').textContent = evalResult.top3.length
-        ? evalResult.top3.map(r => `R${r.id} (${r.points})`).join(', ')
+      document.getElementById('liveTop4List').textContent = evalResult.top4.length
+        ? evalResult.top4.map(r => `R${r.id} (${r.points})`).join(', ')
         : 'None yet';
       document.getElementById('liveTopsFlashes').textContent = `${evalResult.totalTops}T / ${evalResult.totalFlashes}F`;
       document.getElementById('liveZonesAttempts').textContent = `${evalResult.totalZones}Z / ${evalResult.totalAttempts}A`;
@@ -890,12 +959,12 @@
 
       saveCompetitors(true);
 
-      if (isAdminMode) {
+      if (isAdmin()) {
         renderLeaderboard();
         showToast(`Saved scorecard for ${name} (${stats.totalScore} pts)`, '✅');
         resetCurrentCard();
       } else {
-        // Competitor Kiosk Mode: Hide form, show confirmation screen (no leaderboard access)
+        // Competitor Kiosk Mode: Hide form, show confirmation screen
         showCompetitorConfirmation(name, stats, lastSubmittedCompetitorId);
       }
     }
@@ -909,8 +978,8 @@
 
       document.getElementById('confirmName').textContent = name;
       document.getElementById('confirmScore').textContent = `${stats.totalScore.toLocaleString()} pts`;
-      document.getElementById('confirmTop3').textContent = stats.top3.length
-        ? stats.top3.map(r => `Route ${r.id} (${r.points} pts)`).join(', ')
+      document.getElementById('confirmTop4').textContent = stats.top4.length
+        ? stats.top4.map(r => `Route ${r.id} (${r.points} pts)`).join(', ')
         : 'No points scored';
 
       // Generate compact Base64 transfer payload in case competitor used their own phone
@@ -960,21 +1029,22 @@
     }
 
     // =========================================================================
-    // 8. ADMIN LEADERBOARD, EDITING, IMPORT & CSV EXPORT
+    // 8. LEADERBOARD (ADMIN & PUBLIC LIVE RESULTS), EDITING, IMPORT & CSV EXPORT
     // =========================================================================
     function renderLeaderboard() {
-      if (!isAdminMode) return;
+      if (currentMode !== 'admin' && currentMode !== 'live') return;
 
       const sorted = getSortedLeaderboard();
       const tbody = document.getElementById('leaderboardBody');
+      const colCount = isAdmin() ? 9 : 8;
       document.getElementById('competitorCountBadge').textContent =
         `${sorted.length} ${sorted.length === 1 ? 'Competitor' : 'Competitors'}`;
 
       if (sorted.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="9" class="py-10 px-4 text-center text-slate-400 text-sm">
-              No competitor scorecards submitted yet. Share the Competitor Kiosk link or add entries above.
+            <td colspan="${colCount}" class="py-10 px-4 text-center text-slate-400 text-sm">
+              No competitor scorecards submitted yet. Scores will appear here live as competitors submit!
             </td>
           </tr>
         `;
@@ -992,9 +1062,22 @@
               ? '<span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-700/20 text-amber-900 font-extrabold text-xs">3</span>'
               : `<span class="inline-flex items-center justify-center w-7 h-7 font-bold text-slate-500 text-xs">${rank}</span>`;
 
-        const countingText = s.top3.length
-          ? s.top3.map(r => `<span class="inline-block px-2 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold mr-1">R${r.id} (${r.points})</span>`).join('')
+        const countingText = s.top4.length
+          ? s.top4.map(r => `<span class="inline-block px-2 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold mr-1 mb-0.5">R${r.id} (${r.points})</span>`).join('')
           : '<span class="text-xs text-slate-400">—</span>';
+
+        const adminActionsCell = isAdmin()
+          ? `
+            <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
+              <button type="button" onclick="adminEditCompetitor('${entry.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
+                Edit
+              </button>
+              <button type="button" onclick="adminDeleteCompetitor('${entry.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">
+                Delete
+              </button>
+            </td>
+          `
+          : '';
 
         return `
           <tr class="hover:bg-slate-50/90 transition">
@@ -1006,21 +1089,14 @@
             <td class="py-3 px-4 text-center font-semibold text-slate-800">${s.totalTops}</td>
             <td class="py-3 px-4 text-center font-semibold text-amber-700">${s.totalZones}</td>
             <td class="py-3 px-4 text-center font-semibold text-slate-600">${s.totalAttempts}</td>
-            <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
-              <button type="button" onclick="adminEditCompetitor('${entry.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
-                Edit
-              </button>
-              <button type="button" onclick="adminDeleteCompetitor('${entry.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">
-                Delete
-              </button>
-            </td>
+            ${adminActionsCell}
           </tr>
         `;
       }).join('');
     }
 
     function adminEditCompetitor(id) {
-      if (!isAdminMode) return;
+      if (!isAdmin()) return;
       const entry = competitors.find(c => c.id === id);
       if (!entry) return;
 
@@ -1041,7 +1117,7 @@
     }
 
     function adminDeleteCompetitor(id) {
-      if (!isAdminMode) return;
+      if (!isAdmin()) return;
       competitors = competitors.filter(c => c.id !== id);
       if (editingCompetitorId === id) {
         resetCurrentCard();
@@ -1052,7 +1128,7 @@
     }
 
     function confirmClearAll() {
-      if (!isAdminMode) return;
+      if (!isAdmin()) return;
       document.getElementById('clearModal').classList.remove('hidden');
     }
 
@@ -1061,7 +1137,7 @@
     }
 
     function executeClearAll() {
-      if (!isAdminMode) return;
+      if (!isAdmin()) return;
       competitors = [];
       resetCurrentCard();
       saveCompetitors(true);
@@ -1071,7 +1147,7 @@
     }
 
     function copyCompetitorLink() {
-      if (!isAdminMode) return;
+      if (!isAdmin()) return;
       const url = new URL(window.location.href);
       url.searchParams.set('mode', 'competitor');
 
@@ -1085,8 +1161,23 @@
       showToast('Competitor Kiosk link copied! Open in a new tab or tablet.', '🔗');
     }
 
+    function copyLiveResultsLink() {
+      if (!isAdmin()) return;
+      const url = new URL(window.location.href);
+      url.searchParams.set('mode', 'live');
+
+      const tempInput = document.createElement('input');
+      tempInput.value = url.toString();
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+
+      showToast('Live Results link copied! Display on a TV or spectator screen.', '📺');
+    }
+
     function openImportModal() {
-      if (!isAdminMode) return;
+      if (!isAdmin()) return;
       document.getElementById('importCodeInput').value = '';
       document.getElementById('importModal').classList.remove('hidden');
       setTimeout(() => document.getElementById('importCodeInput').focus(), 50);
@@ -1098,7 +1189,7 @@
 
     function handleImportCode(e) {
       e.preventDefault();
-      if (!isAdminMode) return;
+      if (!isAdmin()) return;
       try {
         const rawCode = document.getElementById('importCodeInput').value.trim();
         const decoded = JSON.parse(decodeURIComponent(escape(atob(rawCode))));
@@ -1134,7 +1225,7 @@
     }
 
     function addSampleClimbers() {
-      if (!isAdminMode) return;
+      if (!isAdmin()) return;
       const samples = [
         {
           name: 'Maya Lin',
@@ -1150,7 +1241,8 @@
           picks: [
             { id: 14, outcome: 'top', attempts: 3 },
             { id: 13, outcome: 'top', attempts: 1 },
-            { id: 11, outcome: 'top', attempts: 1 }
+            { id: 11, outcome: 'top', attempts: 1 },
+            { id: 10, outcome: 'top', attempts: 2 }
           ]
         },
         {
@@ -1167,7 +1259,8 @@
           picks: [
             { id: 15, outcome: 'zone', attempts: 2 },
             { id: 13, outcome: 'top', attempts: 4 },
-            { id: 12, outcome: 'top', attempts: 1 }
+            { id: 12, outcome: 'top', attempts: 1 },
+            { id: 11, outcome: 'top', attempts: 1 }
           ]
         }
       ];
@@ -1191,7 +1284,7 @@
     }
 
     function exportCSV() {
-      if (!isAdminMode) return;
+      if (!isAdmin()) return;
       const sorted = getSortedLeaderboard();
       if (sorted.length === 0) {
         showToast('No scores to export yet.', '⚠️');
@@ -1201,8 +1294,8 @@
       const headers = [
         'Rank',
         'Competitor Name',
-        'Top 3 Total Score',
-        'Top 3 Climbs',
+        'Top 4 Total Score',
+        'Top 4 Climbs',
         'Total Flashes',
         'Total Tops',
         'Total Zones',
@@ -1215,12 +1308,12 @@
 
       const rows = sorted.map((entry, idx) => {
         const s = entry.stats;
-        const top3Summary = s.top3.map(r => `R${r.id} (${r.points})`).join(' | ');
+        const top4Summary = s.top4.map(r => `R${r.id} (${r.points})`).join(' | ');
         const row = [
           idx + 1,
           `"${entry.name.replace(/"/g, '""')}"`,
           s.totalScore,
-          `"${top3Summary}"`,
+          `"${top4Summary}"`,
           s.totalFlashes,
           s.totalTops,
           s.totalZones,
