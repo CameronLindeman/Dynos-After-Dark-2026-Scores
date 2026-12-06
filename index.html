@@ -328,7 +328,7 @@
     </section>
 
     <!-- SCORING RULES & EXCEL FORMULA REFERENCE (BLANK PLACEHOLDER FOR CUSTOM RULES) -->
-    <section id="rulesSection" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+    <section id="rulesSection" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
       <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3">
         <h2 class="text-base font-bold text-slate-900">Scoring Rules &amp; Excel Formula Reference</h2>
         <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-200 text-slate-700">
@@ -663,6 +663,7 @@
       const liveSyncIndicator = document.getElementById('liveSyncIndicator');
       const leaderboardActionsHeader = document.getElementById('leaderboardActionsHeader');
       const competitorSuccessSection = document.getElementById('competitorSuccessSection');
+      const rulesSection = document.getElementById('rulesSection');
       const scorecardSection = document.getElementById('scorecardSection');
       const scorecardTitle = document.getElementById('scorecardTitle');
       const scorecardSubtitle = document.getElementById('scorecardSubtitle');
@@ -680,6 +681,7 @@
       liveSyncIndicator.classList.add('hidden');
       leaderboardActionsHeader.classList.add('hidden');
       competitorSuccessSection.classList.add('hidden');
+      rulesSection.classList.add('hidden');
       scorecardSection.classList.add('hidden');
 
       if (currentMode === 'admin') {
@@ -691,6 +693,7 @@
         adminToolbarSection.classList.remove('hidden');
         scorecardSection.classList.remove('hidden');
         leaderboardSection.classList.remove('hidden');
+        rulesSection.classList.remove('hidden');
         adminLeaderboardActions.classList.remove('hidden');
         leaderboardActionsHeader.classList.remove('hidden');
 
