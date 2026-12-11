@@ -40,6 +40,9 @@
             <span id="modeBadge" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
               Competitor Kiosk
             </span>
+            <span id="cloudStatusBadge" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30">
+              ☁️ Connecting...
+            </span>
           </div>
           <p class="text-xs text-slate-400">16 Routes • Top 4 Climbs Count • 5 Attempt Limit per Boulder</p>
         </div>
@@ -88,10 +91,10 @@
         <div>
           <div class="flex items-center gap-2">
             <span class="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-800">Organizer Control Center &amp; Live Sync</h2>
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-800">Organizer Control Center &amp; Cloud Sync</h2>
           </div>
-          <p class="text-xs text-slate-500 mt-1">
-            Competitor submissions on this device/browser sync automatically in real time. Share the Kiosk link below for competitor check-in tablets.
+          <p id="cloudSyncDescription" class="text-xs text-slate-500 mt-1">
+            All competitor phones, live scoreboard displays, and admin dashboards sync automatically in real time via cloud database.
           </p>
         </div>
 
@@ -101,6 +104,9 @@
           </button>
           <button type="button" onclick="copyLiveResultsLink()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition flex items-center gap-1.5">
             <span>📺</span> Copy Live Results Link
+          </button>
+          <button type="button" onclick="openCloudConfigModal()" class="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold transition flex items-center gap-1.5">
+            <span>☁️</span> Cloud Setup
           </button>
           <button type="button" onclick="openImportModal()" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition flex items-center gap-1.5">
             <span>📥</span> Import Transfer Code
@@ -328,7 +334,7 @@
     </section>
 
     <!-- SCORING RULES & EXCEL FORMULA REFERENCE (BLANK PLACEHOLDER FOR CUSTOM RULES) -->
-    <section id="rulesSection" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+    <section id="rulesSection" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
       <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3">
         <h2 class="text-base font-bold text-slate-900">Scoring Rules &amp; Excel Formula Reference</h2>
         <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-200 text-slate-700">
@@ -447,7 +453,7 @@
     <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-sm w-full p-6 space-y-4">
       <h3 class="text-lg font-extrabold text-rose-700">Clear All Competition Scores?</h3>
       <p class="text-xs text-slate-600">
-        This will permanently delete all submitted competitor scorecards from this device. Make sure you have exported your CSV first!
+        This will permanently delete all submitted competitor scorecards from the cloud database. Make sure you have exported your CSV first!
       </p>
       <div class="flex items-center justify-end gap-2 pt-2">
         <button type="button" onclick="closeClearModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
@@ -460,7 +466,50 @@
     </div>
   </div>
 
-  <script>
+  <!-- CLOUD DATABASE CONFIG MODAL (ADMIN ONLY - FOR EXTERNAL HOSTING LIKE NETLIFY / GITHUB PAGES) -->
+  <div id="cloudConfigModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-lg w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slate-900">☁️ Cloud Database Connection</h3>
+        <button type="button" onclick="closeCloudConfigModal()" class="text-slate-400 hover:text-slate-700 text-lg font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        When running inside this preview environment, cloud sync connects automatically. If you host this HTML file on <strong>Netlify, Cloudflare Pages, or GitHub Pages</strong>, paste your free Firebase Web App config JSON below (or hardcode it into <code class="bg-slate-100 px-1 rounded">CUSTOM_FIREBASE_CONFIG</code> in the file) so every phone shares the same live database.
+      </p>
+      <form onsubmit="saveCustomCloudConfig(event)" class="space-y-4">
+        <div>
+          <label for="cloudConfigInput" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+            Firebase Config JSON
+          </label>
+          <textarea
+            id="cloudConfigInput"
+            rows="6"
+            placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "storageBucket": "...", "messagingSenderId": "...", "appId": "..."}'
+            class="w-full p-3 rounded-xl border border-slate-300 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-sky-500"
+          ></textarea>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" onclick="clearCustomCloudConfig()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold">
+            Reset Config
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeCloudConfigModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
+              Cancel
+            </button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">
+              Connect &amp; Reload
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
     // =========================================================================
     // 1. CONFIGURATION & CONSTANTS
     // =========================================================================
@@ -468,13 +517,15 @@
     const MAX_ATTEMPTS = 5;
     const TOP_N_CLIMBS = 4;
     const FLASH_BONUS = 20;
-    const STORAGE_KEY = 'boulder_comp_entries_v1';
     const PIN_STORAGE_KEY = 'boulder_comp_admin_pin_v1';
     const ADMIN_SESSION_KEY = 'boulder_comp_admin_unlocked';
+    const CUSTOM_CONFIG_STORAGE_KEY = 'boulder_comp_firebase_cfg_v1';
     const DEFAULT_PIN = '1234';
+    const COLLECTION_NAME = 'boulder_comp_entries';
 
-    // Real-time cross-tab / cross-window synchronization channel
-    const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('boulder_comp_sync') : null;
+    // Optional: Paste your own Firebase config object here if hosting on Netlify/Cloudflare/GitHub Pages
+    // Example: const CUSTOM_FIREBASE_CONFIG = { apiKey: "...", authDomain: "...", projectId: "...", appId: "..." };
+    const CUSTOM_FIREBASE_CONFIG = null;
 
     // Route point table: Route 1 = 100 pts (Zone 50) ... Route 16 = 1600 pts (Zone 800)
     const ROUTES_CONFIG = Array.from({ length: TOTAL_ROUTES }, (_, idx) => {
@@ -485,13 +536,20 @@
     });
 
     // =========================================================================
-    // 2. APPLICATION STATE
+    // 2. APPLICATION & CLOUD STATE
     // =========================================================================
     let currentMode = 'competitor'; // 'competitor' | 'live' | 'admin'
     let competitors = [];
     let currentRoutes = createEmptyRoutes();
     let editingCompetitorId = null;
     let lastSubmittedCompetitorId = null;
+
+    // Firebase instances & auth state
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let unsubscribeEntries = null;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'dynos-after-dark-comp';
 
     function createEmptyRoutes() {
       return ROUTES_CONFIG.map(cfg => ({
@@ -575,51 +633,192 @@
     }
 
     // =========================================================================
-    // 4. STORAGE & REAL-TIME SYNC
+    // 4. CLOUD DATABASE (FIREBASE FIRESTORE) & REAL-TIME SYNC
     // =========================================================================
-    function loadCompetitors() {
+    function resolveFirebaseConfig() {
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        try {
+          return JSON.parse(__firebase_config);
+        } catch (e) {
+          console.error('Failed to parse __firebase_config:', e);
+        }
+      }
+      if (CUSTOM_FIREBASE_CONFIG && CUSTOM_FIREBASE_CONFIG.apiKey) {
+        return CUSTOM_FIREBASE_CONFIG;
+      }
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        competitors = raw ? JSON.parse(raw) : [];
+        const saved = sessionStorage.getItem(CUSTOM_CONFIG_STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
       } catch (e) {
-        console.error('Failed to load competitors:', e);
-        competitors = [];
+        console.error('Failed to parse saved custom Firebase config:', e);
+      }
+      return null;
+    }
+
+    function updateCloudStatusBadge(status, label) {
+      const badge = document.getElementById('cloudStatusBadge');
+      if (!badge) return;
+      badge.textContent = label;
+      if (status === 'connected') {
+        badge.className = 'text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30';
+      } else if (status === 'error') {
+        badge.className = 'text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30';
+      } else {
+        badge.className = 'text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30';
       }
     }
 
-    function saveCompetitors(broadcast = true) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(competitors));
-        if (broadcast && syncChannel) {
-          syncChannel.postMessage({ type: 'ENTRIES_UPDATED', timestamp: Date.now() });
+    async function initCloudDatabase() {
+      const firebaseConfig = resolveFirebaseConfig();
+      if (!firebaseConfig) {
+        updateCloudStatusBadge('error', '⚠️ Cloud Config Needed');
+        const desc = document.getElementById('cloudSyncDescription');
+        if (desc) {
+          desc.textContent = 'Running outside preview environment: click "Cloud Setup" to paste your Firebase config JSON so all phones sync live.';
         }
-      } catch (e) {
-        console.error('Failed to save competitors:', e);
-        showToast('Error saving data to browser storage.', '⚠️');
+        return;
+      }
+
+      try {
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        // RULE 3: Authenticate FIRST before attaching any Firestore listeners or queries
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        currentUser = auth.currentUser;
+        onAuthStateChanged(auth, (user) => {
+          currentUser = user;
+        });
+
+        updateCloudStatusBadge('connected', '☁️ Cloud Live');
+        subscribeToCloudEntries();
+      } catch (err) {
+        console.error('Cloud initialization error:', err);
+        updateCloudStatusBadge('error', '⚠️ Cloud Offline');
+        showToast('Could not connect to cloud database. Check Cloud Setup.', '⚠️');
       }
     }
 
-    // Listen for updates from other tabs (e.g. Competitor Kiosk tab -> Admin Dashboard or Live Results tab)
-    window.addEventListener('storage', (event) => {
-      if (event.key === STORAGE_KEY) {
-        loadCompetitors();
-        if (currentMode === 'admin' || currentMode === 'live') {
-          renderLeaderboard();
-          showToast('New competitor score synced!', '🔄');
-        }
-      }
-    });
+    function getEntriesCollectionRef() {
+      // RULE 1: Strict public collection path /artifacts/{appId}/public/data/{collectionName}
+      return collection(db, 'artifacts', appId, 'public', 'data', COLLECTION_NAME);
+    }
 
-    if (syncChannel) {
-      syncChannel.onmessage = (event) => {
-        if (event.data && event.data.type === 'ENTRIES_UPDATED') {
-          loadCompetitors();
+    function getEntryDocRef(entryId) {
+      // RULE 1: Strict public document path /artifacts/{appId}/public/data/{collectionName}/{documentId}
+      return doc(db, 'artifacts', appId, 'public', 'data', COLLECTION_NAME, entryId);
+    }
+
+    function subscribeToCloudEntries() {
+      // RULE 3: Guard Firestore operation with user check
+      if (!db || !currentUser) return;
+      if (unsubscribeEntries) unsubscribeEntries();
+
+      // RULE 2: Simple collection query with no orderBy/where/limit; sort in JS memory
+      const colRef = getEntriesCollectionRef();
+      unsubscribeEntries = onSnapshot(
+        colRef,
+        (snapshot) => {
+          const loaded = [];
+          snapshot.forEach((docSnap) => {
+            const data = docSnap.data();
+            if (data && data.name && Array.isArray(data.routes)) {
+              loaded.push({
+                id: docSnap.id,
+                name: data.name,
+                routes: data.routes,
+                submittedAt: data.submittedAt || '',
+                updatedAt: data.updatedAt || ''
+              });
+            }
+          });
+          competitors = loaded;
           if (currentMode === 'admin' || currentMode === 'live') {
             renderLeaderboard();
-            showToast('Live leaderboard updated!', '🔄');
           }
+        },
+        (error) => {
+          console.error('Firestore listener error:', error);
+          updateCloudStatusBadge('error', '⚠️ Sync Error');
+          showToast('Real-time sync interrupted. Retrying...', '⚠️');
         }
-      };
+      );
+    }
+
+    async function saveCompetitorToCloud(entry) {
+      if (!db || !currentUser) {
+        showToast('Cloud database not connected yet. Open Cloud Setup in Admin.', '⚠️');
+        return false;
+      }
+      try {
+        await setDoc(getEntryDocRef(entry.id), {
+          name: entry.name,
+          routes: entry.routes,
+          submittedAt: entry.submittedAt || new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          createdByUid: currentUser.uid
+        });
+        return true;
+      } catch (err) {
+        console.error('Failed to save scorecard to cloud:', err);
+        showToast('Error saving scorecard to cloud.', '⚠️');
+        return false;
+      }
+    }
+
+    async function deleteCompetitorFromCloud(entryId) {
+      if (!db || !currentUser) return false;
+      try {
+        await deleteDoc(getEntryDocRef(entryId));
+        return true;
+      } catch (err) {
+        console.error('Failed to delete scorecard from cloud:', err);
+        showToast('Error deleting scorecard from cloud.', '⚠️');
+        return false;
+      }
+    }
+
+    function openCloudConfigModal() {
+      if (!isAdmin()) return;
+      const existing = sessionStorage.getItem(CUSTOM_CONFIG_STORAGE_KEY) || '';
+      document.getElementById('cloudConfigInput').value = existing;
+      document.getElementById('cloudConfigModal').classList.remove('hidden');
+    }
+
+    function closeCloudConfigModal() {
+      document.getElementById('cloudConfigModal').classList.add('hidden');
+    }
+
+    function saveCustomCloudConfig(e) {
+      e.preventDefault();
+      if (!isAdmin()) return;
+      const raw = document.getElementById('cloudConfigInput').value.trim();
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.apiKey || !parsed.projectId) {
+          throw new Error('Missing apiKey or projectId');
+        }
+        sessionStorage.setItem(CUSTOM_CONFIG_STORAGE_KEY, JSON.stringify(parsed));
+        closeCloudConfigModal();
+        showToast('Cloud config saved! Reloading...', '☁️');
+        setTimeout(() => window.location.reload(), 600);
+      } catch (err) {
+        showToast('Invalid JSON config. Paste valid Firebase config JSON.', '⚠️');
+      }
+    }
+
+    function clearCustomCloudConfig() {
+      if (!isAdmin()) return;
+      sessionStorage.removeItem(CUSTOM_CONFIG_STORAGE_KEY);
+      closeCloudConfigModal();
+      showToast('Custom cloud config cleared. Reloading...', '🔄');
+      setTimeout(() => window.location.reload(), 600);
     }
 
     // =========================================================================
@@ -663,7 +862,6 @@
       const liveSyncIndicator = document.getElementById('liveSyncIndicator');
       const leaderboardActionsHeader = document.getElementById('leaderboardActionsHeader');
       const competitorSuccessSection = document.getElementById('competitorSuccessSection');
-      const rulesSection = document.getElementById('rulesSection');
       const scorecardSection = document.getElementById('scorecardSection');
       const scorecardTitle = document.getElementById('scorecardTitle');
       const scorecardSubtitle = document.getElementById('scorecardSubtitle');
@@ -681,7 +879,6 @@
       liveSyncIndicator.classList.add('hidden');
       leaderboardActionsHeader.classList.add('hidden');
       competitorSuccessSection.classList.add('hidden');
-      rulesSection.classList.add('hidden');
       scorecardSection.classList.add('hidden');
 
       if (currentMode === 'admin') {
@@ -693,7 +890,6 @@
         adminToolbarSection.classList.remove('hidden');
         scorecardSection.classList.remove('hidden');
         leaderboardSection.classList.remove('hidden');
-        rulesSection.classList.remove('hidden');
         adminLeaderboardActions.classList.remove('hidden');
         leaderboardActionsHeader.classList.remove('hidden');
 
@@ -926,7 +1122,7 @@
       renderRoutesGrid();
     }
 
-    function handleScorecardSubmit(e) {
+    async function handleScorecardSubmit(e) {
       e.preventDefault();
       const nameInput = document.getElementById('climberName');
       const name = nameInput.value.trim();
@@ -935,47 +1131,53 @@
         return;
       }
 
+      const submitBtn = document.getElementById('submitScorecardBtn');
+      const originalBtnHtml = submitBtn.innerHTML;
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span>⏳</span> Saving to Cloud...';
+
       const routesCopy = currentRoutes.map(r => ({ ...r }));
       const stats = evaluateCompetitor(routesCopy);
 
+      let entryToSave;
       if (editingCompetitorId) {
-        const idx = competitors.findIndex(c => c.id === editingCompetitorId);
-        if (idx !== -1) {
-          competitors[idx] = {
-            ...competitors[idx],
-            name,
-            routes: routesCopy,
-            updatedAt: new Date().toISOString()
-          };
-          lastSubmittedCompetitorId = competitors[idx].id;
-        }
+        const existing = competitors.find(c => c.id === editingCompetitorId);
+        entryToSave = {
+          id: editingCompetitorId,
+          name,
+          routes: routesCopy,
+          submittedAt: existing ? existing.submittedAt : new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        };
       } else {
-        const newEntry = {
+        entryToSave = {
           id: 'comp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
           name,
           routes: routesCopy,
           submittedAt: new Date().toISOString()
         };
-        competitors.push(newEntry);
-        lastSubmittedCompetitorId = newEntry.id;
       }
 
-      saveCompetitors(true);
+      const savedOk = await saveCompetitorToCloud(entryToSave);
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = originalBtnHtml;
+
+      if (!savedOk) return;
+      lastSubmittedCompetitorId = entryToSave.id;
 
       if (isAdmin()) {
-        renderLeaderboard();
         showToast(`Saved scorecard for ${name} (${stats.totalScore} pts)`, '✅');
         resetCurrentCard();
       } else {
         // Competitor Kiosk Mode: Hide form, show confirmation screen
-        showCompetitorConfirmation(name, stats, lastSubmittedCompetitorId);
+        showCompetitorConfirmation(name, stats, entryToSave);
       }
     }
 
     // =========================================================================
     // 7. COMPETITOR KIOSK CONFIRMATION & SELF-EDIT
     // =========================================================================
-    function showCompetitorConfirmation(name, stats, entryId) {
+    function showCompetitorConfirmation(name, stats, entryObj) {
       document.getElementById('scorecardSection').classList.add('hidden');
       document.getElementById('competitorSuccessSection').classList.remove('hidden');
 
@@ -985,12 +1187,11 @@
         ? stats.top4.map(r => `Route ${r.id} (${r.points} pts)`).join(', ')
         : 'No points scored';
 
-      // Generate compact Base64 transfer payload in case competitor used their own phone
-      const entry = competitors.find(c => c.id === entryId);
-      if (entry) {
+      // Generate compact Base64 transfer payload as a backup
+      if (entryObj) {
         const compactPayload = {
-          n: entry.name,
-          r: entry.routes.map(rt => [rt.id, rt.outcome === 'top' ? 2 : rt.outcome === 'zone' ? 1 : 0, rt.attempts])
+          n: entryObj.name,
+          r: entryObj.routes.map(rt => [rt.id, rt.outcome === 'top' ? 2 : rt.outcome === 'zone' ? 1 : 0, rt.attempts])
         };
         const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(compactPayload))));
         document.getElementById('transferCodeOutput').value = encoded;
@@ -1119,15 +1320,14 @@
       resetCurrentCard();
     }
 
-    function adminDeleteCompetitor(id) {
+    async function adminDeleteCompetitor(id) {
       if (!isAdmin()) return;
-      competitors = competitors.filter(c => c.id !== id);
+      const ok = await deleteCompetitorFromCloud(id);
+      if (!ok) return;
       if (editingCompetitorId === id) {
         resetCurrentCard();
       }
-      saveCompetitors(true);
-      renderLeaderboard();
-      showToast('Competitor removed.', '🗑️');
+      showToast('Competitor removed from cloud.', '🗑️');
     }
 
     function confirmClearAll() {
@@ -1139,14 +1339,13 @@
       document.getElementById('clearModal').classList.add('hidden');
     }
 
-    function executeClearAll() {
+    async function executeClearAll() {
       if (!isAdmin()) return;
-      competitors = [];
+      const idsToDelete = competitors.map(c => c.id);
+      await Promise.all(idsToDelete.map(id => deleteCompetitorFromCloud(id)));
       resetCurrentCard();
-      saveCompetitors(true);
-      renderLeaderboard();
       closeClearModal();
-      showToast('All competition scores cleared.', '🗑️');
+      showToast('All competition scores cleared from cloud.', '🗑️');
     }
 
     function copyCompetitorLink() {
@@ -1190,7 +1389,7 @@
       document.getElementById('importModal').classList.add('hidden');
     }
 
-    function handleImportCode(e) {
+    async function handleImportCode(e) {
       e.preventDefault();
       if (!isAdmin()) return;
       try {
@@ -1211,23 +1410,23 @@
           }
         });
 
-        competitors.push({
+        const ok = await saveCompetitorToCloud({
           id: 'comp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
           name: String(decoded.n).trim(),
           routes,
           submittedAt: new Date().toISOString()
         });
 
-        saveCompetitors(true);
-        renderLeaderboard();
-        closeImportModal();
-        showToast(`Imported scorecard for ${decoded.n}!`, '📥');
+        if (ok) {
+          closeImportModal();
+          showToast(`Imported scorecard for ${decoded.n}!`, '📥');
+        }
       } catch (err) {
         showToast('Invalid sync code. Please check and try again.', '⚠️');
       }
     }
 
-    function addSampleClimbers() {
+    async function addSampleClimbers() {
       if (!isAdmin()) return;
       const samples = [
         {
@@ -1268,22 +1467,22 @@
         }
       ];
 
-      samples.forEach((sample, i) => {
-        const routes = createEmptyRoutes();
-        sample.picks.forEach(p => {
-          routes[p.id - 1] = { id: p.id, outcome: p.outcome, attempts: p.attempts };
-        });
-        competitors.push({
-          id: 'sample_' + Date.now() + '_' + i,
-          name: sample.name,
-          routes,
-          submittedAt: new Date().toISOString()
-        });
-      });
+      await Promise.all(
+        samples.map((sample, i) => {
+          const routes = createEmptyRoutes();
+          sample.picks.forEach(p => {
+            routes[p.id - 1] = { id: p.id, outcome: p.outcome, attempts: p.attempts };
+          });
+          return saveCompetitorToCloud({
+            id: 'sample_' + Date.now() + '_' + i,
+            name: sample.name,
+            routes,
+            submittedAt: new Date().toISOString()
+          });
+        })
+      );
 
-      saveCompetitors(true);
-      renderLeaderboard();
-      showToast('Added 4 sample competitors!', '🧗');
+      showToast('Added 4 sample competitors to cloud!', '🧗');
     }
 
     function exportCSV() {
@@ -1373,10 +1572,48 @@
     // =========================================================================
     // 10. INITIALIZATION
     // =========================================================================
-    window.addEventListener('DOMContentLoaded', () => {
-      loadCompetitors();
+    // 10. EXPOSE HANDLERS TO WINDOW & INITIALIZATION
+    // =========================================================================
+    Object.assign(window, {
+      switchToLiveResultsMode,
+      switchToCompetitorMode,
+      openPinModal,
+      closePinModal,
+      submitPinLogin,
+      lockAdminMode,
+      openChangePinModal,
+      closeChangePinModal,
+      saveNewPin,
+      openCloudConfigModal,
+      closeCloudConfigModal,
+      saveCustomCloudConfig,
+      clearCustomCloudConfig,
+      copyCompetitorLink,
+      copyLiveResultsLink,
+      openImportModal,
+      closeImportModal,
+      handleImportCode,
+      copyTransferCode,
+      editLastSubmittedCompetitor,
+      startNextCompetitor,
+      resetCurrentCard,
+      handleScorecardSubmit,
+      setOutcome,
+      setAttempts,
+      cancelEditing,
+      addSampleClimbers,
+      exportCSV,
+      confirmClearAll,
+      closeClearModal,
+      executeClearAll,
+      adminEditCompetitor,
+      adminDeleteCompetitor
+    });
+
+    window.addEventListener('DOMContentLoaded', async () => {
       renderRoutesGrid();
       initModeFromUrl();
+      await initCloudDatabase();
     });
   </script>
 </body>
